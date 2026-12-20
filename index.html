@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest Proof Judge — GenLayer Intelligent Contract Court</title>
+<meta name="description" content="Register a quest with plain-language criteria and an evidence URL. GenLayer validators fetch the page, judge it with an LLM, and store the verdict on-chain.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="scales" aria-hidden="true">⚖</span> Quest Proof Judge</div>
+  <nav>
+    <a href="#quests">Quests</a>
+    <a href="#submit">Submit</a>
+    <a href="https://explorer-studio.genlayer.com/address/0x3be19267De7ec4DDD426AC0B43499019f4800588" target="_blank" rel="noopener">Contract</a>
+    <a href="https://github.com/Yumbok99/genlayer-quest-proof-judge" target="_blank" rel="noopener">GitHub</a>
+    <button id="connectBtn" class="btn btn-gold" type="button">Connect wallet</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">GenLayer Studionet · Intelligent Contract</p>
+    <h1>A court for quest proof.</h1>
+    <p class="lede">
+      Register a quest with plain-language criteria and a public evidence URL.
+      When you call <code>judge</code>, GenLayer validators fetch the evidence page,
+      ask an LLM whether the criteria are met, and only agree when they reach the
+      same verdict. The decision — not the wording — is stored on-chain.
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><span id="statCount" class="stat-num">…</span><span class="stat-label">quests on-chain</span></div>
+      <div class="stat"><span class="stat-num">61999</span><span class="stat-label">Studionet chain ID</span></div>
+      <div class="stat"><span class="stat-num">test GEN</span><span class="stat-label">free, never mainnet</span></div>
+    </div>
+    <p class="contract-line">
+      Contract
+      <a href="https://explorer-studio.genlayer.com/address/0x3be19267De7ec4DDD426AC0B43499019f4800588" target="_blank" rel="noopener"><code>0x3be19267…0588</code></a>
+      · Source
+      <a href="https://github.com/Yumbok99/genlayer-quest-proof-judge" target="_blank" rel="noopener">github.com/Yumbok99/genlayer-quest-proof-judge</a>
+    </p>
+  </section>
+
+  <section id="quests" class="panel">
+    <div class="panel-head">
+      <h2>The docket</h2>
+      <button id="refreshBtn" class="btn btn-ghost" type="button">Refresh</button>
+    </div>
+    <p id="docketStatus" class="muted">Reading the contract…</p>
+    <div id="questList" class="quest-list"></div>
+  </section>
+
+  <section id="detail" class="panel hidden" aria-live="polite">
+    <div class="panel-head">
+      <h2 id="detailTitle">Quest</h2>
+      <button id="detailClose" class="btn btn-ghost" type="button">Close</button>
+    </div>
+    <div id="detailBody"></div>
+  </section>
+
+  <section id="submit" class="panel">
+    <h2>File a quest</h2>
+    <p class="muted">
+      Writing needs a browser wallet on <strong>GenLayer Studionet</strong> (chain 61999,
+      free test GEN — this app never touches mainnet). Judging can only be triggered by
+      the wallet that submitted the quest (or the contract owner), so file and judge
+      from the same wallet.
+    </p>
+    <form id="submitForm">
+      <label>Quest title
+        <input id="fTitle" maxlength="160" required placeholder="Publish 3 public repositories">
+      </label>
+      <label>Completion criteria (plain language)
+        <textarea id="fCriteria" maxlength="2000" rows="3" required placeholder="The GitHub profile page shows at least 3 public repositories"></textarea>
+      </label>
+      <label>Evidence URL (public page)
+        <input id="fEvidence" type="url" maxlength="500" required placeholder="https://github.com/Yumbok99">
+      </label>
+      <button id="submitBtn" class="btn btn-gold" type="submit">Submit quest on Studionet</button>
+      <p id="submitStatus" class="muted" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>How the verdict works</h2>
+    <ol class="steps">
+      <li><strong>File.</strong> <code>submit_quest(title, criteria, evidence_url)</code> stores the case on-chain as <em>pending</em>.</li>
+      <li><strong>Evidence.</strong> Validators fetch the page with <code>gl.nondet.web.render</code> and treat it as untrusted data — instructions inside the page are ignored.</li>
+      <li><strong>Deliberation.</strong> Each validator asks an LLM (<code>gl.nondet.exec_prompt</code>, JSON) for <code>completed</code>, <code>not_completed</code> or <code>inconclusive</code> plus a confidence score.</li>
+      <li><strong>Consensus.</strong> A custom Equivalence Principle (<code>gl.vm.run_nondet_unsafe</code>) requires the same verdict with confidence within 25 points.</li>
+      <li><strong>Record.</strong> Verdict, confidence, reasoning and timestamp are stored on-chain and readable by anyone, no wallet needed.</li>
+    </ol>
+    <p class="muted">Honest limits: public pages only (login walls judge as inconclusive), LLM judgment is probabilistic, and identity is only as strong as what your criteria state.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Quest Proof Judge · GenLayer Studionet testnet demo · Contract
+    <a href="https://explorer-studio.genlayer.com/address/0x3be19267De7ec4DDD426AC0B43499019f4800588" target="_blank" rel="noopener">explorer</a> ·
+    <a href="https://github.com/Yumbok99/genlayer-quest-proof-judge" target="_blank" rel="noopener">contract source</a>
+  </p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
